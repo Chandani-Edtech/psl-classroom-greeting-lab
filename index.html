@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PSL Classroom Greeting Lab</title>
+  <meta name="description" content="Practise a five-sign Pakistan Sign Language greeting with camera feedback. Teacher and student modes, English and Urdu.">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --teal: #0f766e; --teal-soft: light-dark(#ccfbf1, #134e4a);
+      --blue: #1d4ed8; --blue-soft: light-dark(#eff6ff, #172554);
+      --amber: light-dark(#b45309, #fbbf24); --amber-soft: light-dark(#fef3c7, #422006);
+      --green: light-dark(#15803d, #4ade80); --green-soft: light-dark(#dcfce7, #052e16);
+      --bg: light-dark(#f8fafc, #0b1220); --card: light-dark(#ffffff, #111a2e);
+      --ink: light-dark(#0f172a, #e2e8f0); --muted: light-dark(#5b6b80, #94a3b8);
+      --line: light-dark(#e2e8f0, #1e293b); --chip: light-dark(#f1f5f9, #1e293b);
+    }
+    * { box-sizing: border-box; min-width: 0; }
+    body { margin: 0; padding: 16px; background: var(--bg); color: var(--ink);
+           font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    html[lang="ur"] body { font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", system-ui, sans-serif; line-height: 2.1; }
+    .ur { font-family: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Urdu Typesetting", serif; line-height: 2.1; }
+    .wrap { max-width: 1200px; margin: 0 auto; }
+    button, select { font: inherit; }
+    button:focus-visible, select:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+    header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+             background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin-bottom: 14px; }
+    h1 { margin: 0; font-size: 1.3rem; color: var(--teal); line-height: 1.3; }
+    .sub { font-size: .88rem; color: var(--muted); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .seg { display: flex; background: var(--chip); padding: 4px; border-radius: 10px; gap: 4px; }
+    .seg button { border: 0; background: transparent; padding: 8px 14px; border-radius: 8px; font-weight: 600; color: var(--muted); cursor: pointer; min-height: 40px; }
+    .seg button[aria-pressed="true"] { background: var(--card); color: var(--teal); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+    .pill-btn { border: 1px solid var(--line); background: var(--card); color: var(--ink); padding: 8px 14px; border-radius: 10px; font-weight: 600; cursor: pointer; min-height: 44px; }
+    label.inline { display: flex; gap: 6px; align-items: center; font-size: .88rem; color: var(--muted); }
+    select { padding: 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); min-height: 40px; }
+
+    .path { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 14px; }
+    @media (max-width: 760px) { .path { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .step { text-align: start; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; color: var(--ink); min-height: 56px; }
+    .step.active { border-color: var(--teal); background: var(--teal-soft); }
+    .step.done { border-color: var(--green); }
+    .step small { display: block; font-size: .74rem; font-weight: 700; color: var(--teal); }
+    .step b { font-size: .92rem; }
+
+    .grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; }
+    .btn { border: 0; border-radius: 8px; padding: 10px 16px; font-weight: 600; cursor: pointer; min-height: 44px; }
+    .btn.primary { background: var(--teal); color: #fff; }
+    .btn.ghost { background: var(--chip); color: var(--ink); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div>
+      <h1 data-t="title">PSL Classroom Greeting Lab</h1>
+      <div class="sub" data-t="subtitle">Practise a 5-sign greeting conversation with camera feedback</div>
+    </div>
+    <div class="controls">
+      <div class="seg" role="group" aria-label="Mode">
+        <button type="button" id="mode-teacher" aria-pressed="true" data-t="teacher">Teacher</button>
+        <button type="button" id="mode-student" aria-pressed="false" data-t="student">Student</button>
+      </div>
+      <label class="inline"><span data-t="hand">Signing hand</span>
+        <select id="hand-pref">
+          <option value="either" data-t="either">Either</option>
+          <option value="right" data-t="right">Right</option>
+          <option value="left" data-t="left">Left</option>
+        </select>
+      </label>
+      <button type="button" class="pill-btn ur" id="lang-btn" lang="ur">اردو</button>
+    </div>
+  </header>
+
+  <nav class="path" id="path" aria-label="Conversation steps"></nav>
+
+  <div class="grid">
+
+    <!-- Camera stage -->
+    <style>
+      .stage { position: relative; background: #0f172a; border-radius: 12px; overflow: hidden; aspect-ratio: 4 / 3; }
+      .stage video, .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+      .overlay { position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column; justify-content: center; gap: 10px;
+                 padding: 22px; background: rgba(15, 23, 42, .9); color: #f1f5f9; overflow-y: auto; }
+      .overlay[hidden] { display: none; }
+      .overlay h2 { margin: 0; font-size: 1.15rem; }
+      .overlay ul { margin: 0; padding-inline-start: 20px; font-size: .92rem; }
+      .overlay label { display: flex; gap: 10px; align-items: flex-start; font-size: .92rem; font-weight: 600; }
+      .overlay input[type=checkbox] { width: 22px; height: 22px; flex: none; margin-top: 3px; }
+      .overlay .err { color: #fca5a5; font-weight: 600; font-size: .92rem; }
+      .stage-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-top: 8px; font-size: .84rem; color: var(--muted); }
+    </style>
+    <section>
+      <div class="stage">
+        <video id="webcam" autoplay playsinline muted></video>
+        <canvas id="overlay"></canvas>
+        <div class="overlay" id="consent">
+          <h2 data-t="consentTitle">Before the camera starts</h2>
+          <ul>
+            <li data-t="consent1">The camera picture stays on this device. Nothing is recorded, saved or uploaded.</li>
+            <li data-t="consent2">The app only looks at hand and face positions to check signs.</li>
+            <li data-t="consent3">An adult (teacher or parent) should agree before a student uses the camera.</li>
+          </ul>
+          <label><input type="checkbox" id="consent-check"><span data-t="consentCheck">I am a teacher or parent, and I agree to turn on the camera.</span></label>
+          <div><button type="button" class="btn primary" id="start-btn" disabled data-t="start">Start camera</button></div>
+          <div class="err" id="cam-error" role="alert"></div>
+        </div>
+        <div class="overlay" id="loading" hidden>
+          <div id="load-msg" role="status">Loading…</div>
+        </div>
+      </div>
+      <div class="stage-bar">
+        <span id="hand-readout"></span>
+        <span data-t="privacyNote">Camera video stays on this device. Nothing is recorded or uploaded.</span>
+        <button type="button" class="btn ghost" id="stop-btn" hidden data-t="stop">Stop camera</button>
+      </div>
+    </section>
+
+    <!-- Sign panel -->
+    <style>
+      .callout { background: var(--blue-soft); border-inline-start: 4px solid var(--blue); border-radius: 6px; padding: 10px 14px; margin-bottom: 14px; font-size: .92rem; }
+      .callout[hidden] { display: none; }
+      .callout .lbl { font-size: .76rem; font-weight: 700; color: var(--blue); }
+      html[data-theme="dark"] .callout .lbl { color: #93c5fd; }
+      .callout .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+      .guide { border: 2px solid var(--teal-soft); border-radius: 10px; padding: 12px; margin-bottom: 14px; }
+      .guide-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; align-items: center; margin-bottom: 8px; }
+      .badge { font-size: .76rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: var(--amber-soft); color: var(--amber); }
+      .badge.ok { background: var(--green-soft); color: var(--green); }
+      .media { position: relative; height: 210px; border-radius: 8px; overflow: hidden; background: var(--teal-soft); display: grid; place-items: center; }
+      .media video, .media img { width: 100%; height: 100%; object-fit: contain; display: block; }
+      .media video[hidden], .media img[hidden] { display: none; }
+      .media-label { position: absolute; inset-inline: 8px; bottom: 8px; font-size: .78rem; font-weight: 600; background: rgba(255,255,255,.92); color: #0f172a; padding: 4px 8px; border-radius: 6px; text-align: center; }
+      .media-label[hidden] { display: none; }
+      .sign-title { margin: 10px 0 0; font-size: 1.15rem; }
+      .written { font-size: 1.35rem; color: var(--teal); }
+      .guide p { margin: 4px 0 0; font-size: .95rem; }
+      .guide-tools { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 10px; font-size: .84rem; }
+      .guide-tools a { color: var(--teal); font-weight: 600; }
+      .file-lbl { color: var(--muted); cursor: pointer; text-decoration: underline; }
+      .file-lbl input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+      .note { font-size: .8rem; color: var(--muted); }
+      .bar { height: 10px; background: var(--chip); border-radius: 999px; overflow: hidden; margin-bottom: 10px; }
+      .bar div { height: 100%; width: 0; background: var(--green); transition: width .08s linear; }
+      .status { text-align: center; padding: 12px; border-radius: 8px; font-weight: 600; background: var(--chip); color: var(--muted); margin-bottom: 14px; min-height: 48px; }
+      .status.amber { background: var(--amber-soft); color: var(--amber); }
+      .status.green { background: var(--green-soft); color: var(--green); }
+      .nav { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+      .student[hidden] { display: none; }
+      .student { margin-top: 12px; font-size: .9rem; }
+      .summary { margin-top: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 8px; font-size: .9rem; }
+    </style>
+    <section class="card">
+      <div class="callout" id="teacher-box">
+        <div class="lbl" data-t="teacherPrompt">Teacher prompt</div>
+        <div id="t-prompt"></div>
+        <div class="lbl" style="margin-top:8px" data-t="turnLabel">Conversation turn</div>
+        <div id="t-turn" style="font-weight:600"></div>
+        <div class="row">
+          <button type="button" class="btn ghost" id="mark-btn" data-t="markDone">Mark as done</button>
+        </div>
+        <div class="note" data-t="camNote">Camera checks can be wrong. The teacher decides.</div>
+      </div>
+
+      <div class="guide">
+        <div class="guide-head">
+          <span class="badge" id="verify-badge"></span>
+          <span class="note" id="pack-name"></span>
+        </div>
+        <div class="media">
+          <video id="guide-video" muted loop playsinline controls hidden></video>
+          <img id="guide-img" alt="">
+          <div class="media-label" id="media-label" data-t="videoNeeded">Drawing only. Signer video needed.</div>
+        </div>
+        <h2 class="sign-title" id="sign-title"></h2>
+        <div class="written ur" id="sign-written" lang="ur" dir="rtl"></div>
+        <p id="sign-guide"></p>
+        <div class="note" id="review-note"></div>
+        <div class="guide-tools">
+          <button type="button" class="btn ghost" id="listen-btn" data-t="listen">Listen</button>
+          <a id="dict-link" href="https://psl.org.pk/dictionary" target="_blank" rel="noopener noreferrer" data-t="dict">Check the PSL dictionary</a>
+          <label class="file-lbl"><span data-t="loadVideo">Preview a signer video from this device</span><input type="file" id="local-video" accept="video/*"></label>
+        </div>
+        <div class="note" id="voice-note" role="status"></div>
+      </div>
+
+      <div class="bar" aria-hidden="true"><div id="hold-fill"></div></div>
+      <div class="status" id="status" role="status" aria-live="polite">Show your hand to the camera</div>
+
+      <div class="nav">
+        <button type="button" class="btn ghost" id="prev-btn" data-t="prev">Previous</button>
+        <button type="button" class="btn ghost" id="practice-btn" hidden data-t="practiceAgain">Practise again</button>
+        <button type="button" class="btn ghost" id="reset-btn" data-t="reset">Reset session</button>
+        <button type="button" class="btn primary" id="next-btn" data-t="next">Next sign</button>
+      </div>
+
+      <div class="student" id="student-box" hidden>
+        <strong data-t="tries">Tries</strong>: <span id="tries">0</span>
+        <div class="note" id="tip" hidden data-t="tip">Tip: watch the guide again and copy it slowly.</div>
+      </div>
+
+      <div class="summary" id="summary"></div>
+    </section>
+  </div>
+</div>
+
+<script src="core.js"></script>
+<script src="packs/psl.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>

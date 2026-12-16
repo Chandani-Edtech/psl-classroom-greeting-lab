@@ -1,0 +1,2 @@
+Put Deaf signer videos here, named to match packs/psl.js:
+salam.mp4, aap.mp4, acha.mp4, shukriya.mp4, khuda_hafiz.mp4
